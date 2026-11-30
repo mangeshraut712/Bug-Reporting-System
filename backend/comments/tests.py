@@ -73,6 +73,14 @@ class TestCommentEndpoints:
         assert response.data['count'] >= 1
         assert any(item['content'] == 'Test comment' for item in response.data['results'])
 
+    def test_list_comments_rejects_out_of_range_issue_id(self, authenticated_client, issue):
+        # parse_positive_int bounded the query parameter from below only, so an
+        # id above the 64-bit database integer range reached the database filter
+        # and failed there with a 500. It is bad input and has to be a 400.
+        api_client, _user = authenticated_client
+        response = api_client.get(f'/api/comments/?issue_id={2**63}')
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+
     def test_retrieve_comment(self, authenticated_client, issue, user):
         """
         Test retrieving a specific comment.
