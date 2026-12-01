@@ -1,6 +1,6 @@
 # Bug Reporting System
 
-[![Django](https://img.shields.io/badge/Django-4.2+-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
+[![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
 [![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=for-the-badge&logo=postgresql)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker)](https://www.docker.com/)
@@ -65,7 +65,7 @@ The React UI is a static Vite build and is hosted on GitHub Pages (base path `/B
 ### Developer Experience
 - Hot reload development servers
 - Comprehensive API documentation
-- Automated testing with 92% coverage
+- Automated testing (154 backend tests, 96% statement coverage)
 - Docker containerization
 - CI/CD ready configuration
 
@@ -76,7 +76,7 @@ The React UI is a static Vite build and is hosted on GitHub Pages (base path `/B
 graph TB
     A[React 18 Frontend] --> B[REST API]
     B --> C[Django REST Framework]
-    C --> D[Django 4.2]
+    C --> D[Django 5.2]
     D --> E[PostgreSQL 15]
     D --> F[Redis Cache - Planned]
     C --> G[JWT Authentication]
@@ -86,13 +86,13 @@ graph TB
 ### Core Technologies
 
 #### Backend
-- **Django 4.2** - High-level Python web framework
-- **Django REST Framework 3.14** - Powerful API toolkit
+- **Django 5.2** - High-level Python web framework
+- **Django REST Framework 3.18** - Powerful API toolkit
 - **PostgreSQL 15** - Advanced open-source database
 - **Simple JWT** - JSON Web Token authentication
 - **drf-spectacular** - API documentation generation
 - **Gunicorn** - Python WSGI HTTP Server
-- **pytest** - Testing framework with 92% coverage
+- **pytest** - Testing framework (154 backend tests, 96% statement coverage)
 
 #### Frontend
 - **React 18** - Declarative UI library with concurrent features
@@ -112,8 +112,8 @@ graph TB
 
 ### Development Tools
 - **Python 3.12+** - Latest Python features
-- **Node.js 18+** - JavaScript runtime
-- **GitHub Actions** - CI/CD pipelines (planned)
+- **Node.js 20.19+ or 22.12+** - JavaScript runtime (required by Vite 8)
+- **GitHub Actions** - CI (ruff and pytest for the backend; tests and build for the frontend)
 - **Pre-commit hooks** - Code quality enforcement
 - **ESLint & Prettier** - Code formatting
 - **Black & isort** - Python code formatting
@@ -197,7 +197,7 @@ bug-reporting-system/
 ### Prerequisites
 
 - **Python 3.12+** - Latest Python with advanced features
-- **Node.js 18+** - Modern JavaScript runtime with ES modules
+- **Node.js 20.19+ or 22.12+** - JavaScript runtime (required by Vite 8)
 - **PostgreSQL 15+** - Advanced database features
 - **Docker & Docker Compose** - Containerization platform
 - **Git** - Version control system
@@ -384,8 +384,8 @@ pytest --cov=. --cov-report=html --cov-report=term-missing
 
 ### Test Results
 ```
-======================= 33 passed, 105 warnings in 3.50s =======================
-Coverage: 92% (725 lines tested)
+======================= 154 passed =======================
+TOTAL  2025 statements, 76 missed, 96% coverage
 ```
 
 ### Test Fixtures Available
