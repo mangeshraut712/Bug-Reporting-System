@@ -327,6 +327,24 @@ class TestAuthEndpoints:
         assert second.status_code == status.HTTP_429_TOO_MANY_REQUESTS
         assert second.data['error'] == 'Too Many Requests'
 
+    def test_login_throttle_ignores_spoofed_forwarded_for(self, api_client, monkeypatch):
+        """A client cannot reset the login limit by changing X-Forwarded-For."""
+        monkeypatch.setattr(LoginRateThrottle, 'rate', '1/min', raising=False)
+        cache.clear()
+        payload = {'email': 'missing@example.com', 'password': 'testpass123'}
+        first = api_client.post(
+            '/api/auth/login/',
+            payload,
+            HTTP_X_FORWARDED_FOR='203.0.113.10',
+        )
+        second = api_client.post(
+            '/api/auth/login/',
+            payload,
+            HTTP_X_FORWARDED_FOR='203.0.113.11',
+        )
+        assert first.status_code == status.HTTP_400_BAD_REQUEST
+        assert second.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+
     def test_register_is_throttled(self, api_client, monkeypatch):
         """
         Repeated registration attempts from one client are rate limited.
