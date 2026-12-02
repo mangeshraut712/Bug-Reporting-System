@@ -109,6 +109,26 @@ describe('main flows', () => {
     expect(localStorage.getItem('access_token')).toBe('access-token');
   });
 
+  test('does not report a successful login when the profile request fails', async () => {
+    const user = userEvent.setup();
+    apiMock.post.mockResolvedValueOnce({
+      data: { access: 'access-token', refresh: 'refresh-token' },
+    });
+    apiMock.get.mockRejectedValueOnce(new Error('profile service unavailable'));
+    renderAt('/login');
+
+    await user.type(screen.getByPlaceholderText('you@example.com'), 'ada@example.com');
+    await user.type(screen.getByPlaceholderText('••••••••'), 'correct-password');
+    await user.click(screen.getByRole('button', { name: 'Sign In' }));
+
+    expect(await screen.findByText('Could not load your account. Please try again.')).toBeInTheDocument();
+    expect(screen.queryByText('Login successful!')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Projects' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign In' })).toBeInTheDocument();
+    expect(localStorage.getItem('access_token')).toBeNull();
+    expect(localStorage.getItem('refresh_token')).toBeNull();
+  });
+
   test('renders a paginated project list from the API', async () => {
     const user = userEvent.setup();
     apiMock.post.mockResolvedValueOnce({
