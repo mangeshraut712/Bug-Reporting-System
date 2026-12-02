@@ -14,10 +14,12 @@ export const AuthProvider = ({ children }) => {
       const response = await authAPI.getCurrentUser();
       setUser(response.data);
       setError(null);
-    } catch (err) {
+      return true;
+    } catch {
       localStorage.removeItem('access_token');
       localStorage.removeItem('refresh_token');
       setUser(null);
+      return false;
     } finally {
       setLoading(false);
     }
@@ -54,9 +56,18 @@ export const AuthProvider = ({ children }) => {
       const { access, refresh } = response.data;
       localStorage.setItem('access_token', access);
       localStorage.setItem('refresh_token', refresh);
-      await fetchCurrentUser();
+      const loaded = await fetchCurrentUser();
+      if (!loaded) {
+        const failure = new Error('Could not load your account. Please try again.');
+        failure.profileLoadFailed = true;
+        setError(failure.message);
+        throw failure;
+      }
       return true;
     } catch (err) {
+      if (err.profileLoadFailed) {
+        throw err;
+      }
       const message = err.response?.data?.detail || 'Login failed';
       setError(message);
       return false;
