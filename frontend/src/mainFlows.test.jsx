@@ -345,6 +345,41 @@ describe('main flows', () => {
     expect(apiMock.patch).toHaveBeenCalledWith('/issues/7/update_status/', { status: 'closed' });
   });
 
+  test('keeps issue details visible when loading comments fails', async () => {
+    localStorage.setItem('access_token', 'access-token');
+    apiMock.get.mockImplementation((url) => {
+      if (url === '/auth/users/me/') {
+        return Promise.resolve({ data: { id: 9, username: 'ada' } });
+      }
+      if (url === '/issues/9/') {
+        return Promise.resolve({
+          data: {
+            id: 9,
+            title: 'Checkout button loses focus',
+            description: 'The focus ring disappears while submitting.',
+            status: 'open',
+            priority: 'low',
+            project_name: 'Checkout Service',
+            reporter: 9,
+            reporter_name: 'Ada',
+            created_at: '2026-01-15T00:00:00Z',
+            comment_count: 2,
+          },
+        });
+      }
+      if (url === '/comments/') {
+        return Promise.reject({ response: { status: 503 } });
+      }
+      return Promise.reject(new Error(`unexpected ${url}`));
+    });
+    renderAt('/issues/9');
+
+    expect(await screen.findByRole('heading', { name: 'Checkout button loses focus' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Could not load comments.');
+    expect(screen.queryByText(/No comments yet/)).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/issues/9');
+  });
+
   test('shows the status control to staff, who the API lets edit any issue', async () => {
     localStorage.setItem('access_token', 'access-token');
     apiMock.get.mockImplementation((url) => {
