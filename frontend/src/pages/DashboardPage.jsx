@@ -10,6 +10,7 @@ import Modal from '../components/Modal';
 const DashboardPage = () => {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
@@ -24,10 +25,11 @@ const DashboardPage = () => {
   const fetchProjects = async () => {
     try {
       setLoading(true);
+      setLoadFailed(false);
       const response = await projectsAPI.list();
       setProjects(asList(response.data));
-    } catch (error) {
-      toast.error('Failed to fetch projects');
+    } catch {
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -72,7 +74,20 @@ const DashboardPage = () => {
           </button>
         </div>
 
-        {projects.length === 0 ? (
+        {loadFailed && (
+          <div className="text-center py-12">
+            <p role="alert" className="text-gray-900 mb-4">Could not load projects.</p>
+            <button
+              type="button"
+              onClick={fetchProjects}
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {projects.length === 0 ? (!loadFailed && (
           <div className="text-center py-12">
             <Folder className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">No projects yet</h3>
@@ -85,7 +100,7 @@ const DashboardPage = () => {
               Create Project
             </button>
           </div>
-        ) : (
+        )) : (
           <ul className="grid list-none grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
               <li key={project.id}>
