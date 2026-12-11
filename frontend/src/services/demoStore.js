@@ -170,6 +170,12 @@ const writeStore = (store) => {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
 };
 
+const removeIssues = (store, matches) => {
+  const removedIds = new Set(store.issues.filter(matches).map((issue) => String(issue.id)));
+  store.issues = store.issues.filter((issue) => !removedIds.has(String(issue.id)));
+  store.comments = store.comments.filter((comment) => !removedIds.has(String(comment.issue)));
+};
+
 const wrap = (data) => Promise.resolve({ data });
 
 export const demoAuthAPI = {
@@ -215,6 +221,7 @@ export const demoProjectsAPI = {
   delete: (id) => {
     const store = readStore();
     store.projects = store.projects.filter((item) => String(item.id) !== String(id));
+    removeIssues(store, (issue) => String(issue.project) === String(id));
     writeStore(store);
     return wrap(null);
   },
@@ -273,7 +280,7 @@ export const demoIssuesAPI = {
   },
   delete: (id) => {
     const store = readStore();
-    store.issues = store.issues.filter((item) => String(item.id) !== String(id));
+    removeIssues(store, (issue) => String(issue.id) === String(id));
     writeStore(store);
     return wrap(null);
   },
