@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import DashboardPage from './DashboardPage';
@@ -39,4 +40,16 @@ it('keeps loaded projects visible if refreshing after a create fails', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Create' }));
   expect(await screen.findByRole('alert')).toHaveTextContent('Could not load projects.');
   expect(screen.getByRole('link', { name: /Fixture project/ })).toBeInTheDocument();
+});
+
+it('ignores a stale rejection after the newer request succeeds', async () => {
+  let failFirst;
+  projectsAPI.list
+    .mockReturnValueOnce(new Promise((_, reject) => { failFirst = reject; }))
+    .mockResolvedValueOnce({ data: [] });
+  render(<StrictMode><MemoryRouter><DashboardPage /></MemoryRouter></StrictMode>);
+  expect(await screen.findByText('No projects yet')).toBeInTheDocument();
+  await act(async () => { failFirst(new Error('late failure')); });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByText('No projects yet')).toBeInTheDocument();
 });

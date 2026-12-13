@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { asList, projectsAPI } from '../services/api';
 import { firstFieldError } from '../services/formErrors';
@@ -18,20 +18,24 @@ const DashboardPage = () => {
   });
   const [submitting, setSubmitting] = useState(false);
 
+  const latestRequest = useRef(0);
+
   useEffect(() => {
     fetchProjects();
+    return () => { latestRequest.current += 1; };
   }, []);
 
   const fetchProjects = async () => {
+    const request = ++latestRequest.current;
     try {
       setLoading(true);
       setLoadFailed(false);
       const response = await projectsAPI.list();
-      setProjects(asList(response.data));
+      if (request === latestRequest.current) setProjects(asList(response.data));
     } catch {
-      setLoadFailed(true);
+      if (request === latestRequest.current) setLoadFailed(true);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
