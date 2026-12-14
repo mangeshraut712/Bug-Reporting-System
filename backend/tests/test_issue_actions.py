@@ -6,16 +6,21 @@ ids via parse_positive_int, and force reporter/project server-side. A refactor
 that drops any of those (e.g. a new mutating action missing from
 MUTATING_ACTIONS) silently opens a write path, so the contract is pinned here.
 """
+from datetime import datetime, timezone
+
 import pytest
 from django.contrib.auth import get_user_model
+from django.utils.dateparse import parse_datetime
 from rest_framework import status
 
 from issues.models import Issue
+from issues.views import IssueViewSet
 from projects.models import Project
 
 User = get_user_model()
 
 pytestmark = pytest.mark.django_db
+OLD_UPDATED_AT = datetime(2000, 1, 1, tzinfo=timezone.utc)
 
 
 def make_user(username):
@@ -43,6 +48,38 @@ def make_issue(owner, project=None, **overrides):
 
 
 class TestAssignAction:
+    @pytest.mark.parametrize('unassign', [False, True])
+    def test_assign_preserves_a_concurrent_status_and_title(self, api_client, monkeypatch, unassign):
+        owner = make_user('concurrentassignowner')
+        assignee = make_user('concurrentassignee')
+        issue = make_issue(owner, assignee=assignee if unassign else None)
+        original_get_object = IssueViewSet.get_object
+
+        def read_then_edit(view):
+            stale = original_get_object(view)
+            Issue.objects.filter(pk=issue.pk).update(
+                status='closed', title='Edited elsewhere', updated_at=OLD_UPDATED_AT,
+            )
+            return stale
+
+        monkeypatch.setattr(IssueViewSet, 'get_object', read_then_edit)
+        api_client.force_authenticate(user=owner)
+        response = api_client.patch(
+            f'/api/issues/{issue.id}/assign/',
+            {'assignee_id': '' if unassign else assignee.id},
+            format='json',
+        )
+        assert response.status_code == status.HTTP_200_OK
+        issue.refresh_from_db()
+        assert issue.status == 'closed'
+        assert issue.title == 'Edited elsewhere'
+        assert issue.assignee_id == (None if unassign else assignee.id)
+        assert response.data['status'] == 'closed'
+        assert response.data['title'] == 'Edited elsewhere'
+        assert response.data['comment_count'] == 0
+        assert issue.updated_at > OLD_UPDATED_AT
+        assert parse_datetime(response.data['updated_at']) == issue.updated_at
+
     def test_non_reporter_or_assignee_cannot_assign(self, api_client):
         owner = make_user('assignowner')
         stranger = make_user('assignstranger')
@@ -102,6 +139,35 @@ class TestAssignAction:
 
 
 class TestUpdateStatusAction:
+    def test_update_status_preserves_a_concurrent_assignment(self, api_client, monkeypatch):
+        owner = make_user('concurrentstatusowner')
+        assignee = make_user('concurrentstatusassignee')
+        issue = make_issue(owner)
+        original_get_object = IssueViewSet.get_object
+
+        def read_then_edit(view):
+            stale = original_get_object(view)
+            Issue.objects.filter(pk=issue.pk).update(
+                assignee=assignee, title='Edited elsewhere', updated_at=OLD_UPDATED_AT,
+            )
+            return stale
+
+        monkeypatch.setattr(IssueViewSet, 'get_object', read_then_edit)
+        api_client.force_authenticate(user=owner)
+        response = api_client.patch(
+            f'/api/issues/{issue.id}/update_status/', {'status': 'closed'}, format='json',
+        )
+        assert response.status_code == status.HTTP_200_OK
+        issue.refresh_from_db()
+        assert issue.status == 'closed'
+        assert issue.assignee_id == assignee.pk
+        assert issue.title == 'Edited elsewhere'
+        assert response.data['assignee'] == assignee.pk
+        assert response.data['title'] == 'Edited elsewhere'
+        assert response.data['comment_count'] == 0
+        assert issue.updated_at > OLD_UPDATED_AT
+        assert parse_datetime(response.data['updated_at']) == issue.updated_at
+
     def test_blank_status_rejected(self, api_client):
         owner = make_user('statusowner')
         issue = make_issue(owner)

@@ -98,7 +98,9 @@ class IssueViewSet(PositiveIntLookupMixin, ModelViewSet):
 
         serializer = self.get_serializer(issue, data={'status': new_status}, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        issue.status = serializer.validated_data['status']
+        issue.save(update_fields=['status', 'updated_at'])
+        issue.refresh_from_db()
         return Response(serializer.data)
 
     @action(detail=True, methods=['patch'])
@@ -110,7 +112,8 @@ class IssueViewSet(PositiveIntLookupMixin, ModelViewSet):
         require_object_body(request)
         if 'assignee_id' not in request.data or request.data.get('assignee_id') in (None, ''):
             issue.assignee = None
-            issue.save()
+            issue.save(update_fields=['assignee', 'updated_at'])
+            issue.refresh_from_db()
             return Response(self.get_serializer(issue).data)
 
         try:
@@ -129,5 +132,6 @@ class IssueViewSet(PositiveIntLookupMixin, ModelViewSet):
             )
 
         issue.assignee = assignee
-        issue.save()
+        issue.save(update_fields=['assignee', 'updated_at'])
+        issue.refresh_from_db()
         return Response(self.get_serializer(issue).data)
