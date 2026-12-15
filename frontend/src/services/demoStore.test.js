@@ -70,6 +70,27 @@ describe('demo store', () => {
     expect(localStorage.getItem('access_token')).toBeNull();
   });
 
+  test('deleting a project removes its issues and comments but keeps other projects intact', async () => {
+    enableDemoMode();
+    const other = await demoCommentsAPI.createForIssue(4, { content: 'Keep this' });
+
+    await demoProjectsAPI.delete('1');
+
+    expect((await demoProjectsAPI.getIssues(1)).data).toEqual([]);
+    expect((await demoIssuesAPI.list()).data.map((item) => item.id)).toEqual([4]);
+    expect((await demoCommentsAPI.list()).data).toEqual([other.data]);
+  });
+
+  test('deleting an issue removes only its own comments', async () => {
+    enableDemoMode();
+
+    await demoIssuesAPI.delete('1');
+
+    expect((await demoCommentsAPI.list({ issue_id: 1 })).data).toEqual([]);
+    expect((await demoCommentsAPI.list({ issue_id: 2 })).data).toHaveLength(1);
+    expect((await demoProjectsAPI.retrieve(1)).data.issue_count).toBe(2);
+  });
+
   test('reseeds a corrupt demo store instead of crashing', async () => {
     localStorage.setItem('bugtracker_demo_store', '{');
     enableDemoMode();
