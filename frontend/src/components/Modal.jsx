@@ -79,7 +79,7 @@ const Modal = ({ title, onClose, children }) => {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="w-full max-w-md rounded-lg bg-white p-6 shadow-lg"
+        className="max-h-full w-full max-w-md overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
         onMouseDown={(event) => event.stopPropagation()}
       >
         <h2 id={titleId} className="mb-4 text-2xl font-bold text-gray-900">
