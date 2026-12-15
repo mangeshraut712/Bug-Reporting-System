@@ -483,7 +483,9 @@ class TestIssueEndpoints:
         A non-numeric project filter does not raise a server error.
         """
         api_client, _user = authenticated_client
-        for project_id in ('abc', '0', '-1'):
+        # The last value is above the 64-bit integer range: it parses as an int,
+        # but cannot match a row and used to fail at the database with a 500.
+        for project_id in ('abc', '0', '-1', 2**63):
             response = api_client.get(f'/api/issues/?project_id={project_id}')
             assert response.status_code == status.HTTP_400_BAD_REQUEST
 
