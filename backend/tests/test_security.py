@@ -11,6 +11,7 @@ from bug_tracking.security import (
     parse_origins,
     production_security_settings,
     resolve_secret_key,
+    trusted_proxy_count,
 )
 
 
@@ -47,6 +48,12 @@ def test_wildcard_origin_rejected():
     """CORS cannot be opened to every origin."""
     with pytest.raises(ImproperlyConfigured):
         parse_origins('https://app.example, *')
+
+
+def test_trusted_proxy_count_tracks_whether_a_proxy_terminates_tls():
+    """Debug ignores forwarded addresses. Production counts the one TLS proxy."""
+    assert trusted_proxy_count(debug=True) == 0
+    assert trusted_proxy_count(debug=False) == 1
 
 
 def test_production_security_flags():

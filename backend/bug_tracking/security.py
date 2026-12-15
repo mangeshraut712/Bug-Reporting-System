@@ -51,6 +51,17 @@ def parse_origins(raw):
     return origins
 
 
+def trusted_proxy_count(*, debug):
+    """How many reverse proxies may append to X-Forwarded-For.
+
+    DRF treats an unset proxy count as "trust the whole header", so a client
+    can pick a new rate-limit bucket by changing X-Forwarded-For. Local debug
+    has no proxy, and the socket address is the client. Production terminates
+    TLS at one proxy, the same hop that sets X-Forwarded-Proto.
+    """
+    return 0 if debug else 1
+
+
 def production_security_settings():
     """Cookie, HSTS, and redirect flags for a TLS deployment."""
     return {

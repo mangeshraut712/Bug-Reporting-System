@@ -13,6 +13,7 @@ from .security import (
     parse_origins,
     production_security_settings,
     resolve_secret_key,
+    trusted_proxy_count,
 )
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -146,6 +147,8 @@ REST_FRAMEWORK = {
         'refresh': '30/min',
         'password_reset': '5/min',
     },
+    # See trusted_proxy_count: an unset value lets clients reset these limits.
+    'NUM_PROXIES': trusted_proxy_count(debug=DEBUG),
 }
 
 # Simple JWT Configuration
