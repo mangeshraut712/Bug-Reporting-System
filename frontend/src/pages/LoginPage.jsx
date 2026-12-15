@@ -30,7 +30,7 @@ const LoginPage = () => {
         toast.error('Invalid email or password');
       }
     } catch (error) {
-      toast.error('Login failed. Please try again.');
+      toast.error(error?.message || 'Login failed. Please try again.');
     } finally {
       setLoading(false);
     }
