@@ -5,12 +5,15 @@ accounts/tests.py; these pin the gating and the blacklist deduplication.
 """
 import pytest
 from django.contrib.auth import get_user_model
+from django.db import IntegrityError
 from django.utils import timezone
 from rest_framework_simplejwt.token_blacklist.models import (
     BlacklistedToken,
     OutstandingToken,
 )
 from rest_framework_simplejwt.tokens import RefreshToken
+
+from accounts import models as account_models
 
 pytestmark = pytest.mark.django_db
 
@@ -60,6 +63,26 @@ def test_password_set_but_excluded_from_update_fields_is_not_revoked():
     user.save(update_fields=['first_name'])
 
     assert not is_blacklisted(user, refresh)
+
+
+def test_password_change_rolls_back_when_token_revocation_fails(monkeypatch):
+    """A failed revocation cannot leave the new password committed on its own."""
+    user = make_user()
+    previous_password_hash = user.password
+
+    def fail_revocation(_user):
+        raise IntegrityError('token blacklist write failed')
+
+    monkeypatch.setattr(account_models, 'blacklist_outstanding_tokens', fail_revocation)
+    user.set_password('replacement-pass-9')
+
+    with pytest.raises(IntegrityError, match='token blacklist write failed'):
+        user.save()
+
+    user.refresh_from_db()
+    assert user.password == previous_password_hash
+    assert user.check_password('first-password-123')
+    assert not user.check_password('replacement-pass-9')
 
 
 def test_second_password_change_skips_already_blacklisted_tokens():
