@@ -13,6 +13,7 @@ const IssueDetailPage = () => {
   const { user } = useAuth();
   const [issue, setIssue] = useState(null);
   const [comments, setComments] = useState([]);
+  const [commentsFailed, setCommentsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -20,11 +21,17 @@ const IssueDetailPage = () => {
   const fetchIssueAndComments = useCallback(async () => {
     try {
       setLoading(true);
+      setCommentsFailed(false);
       const issueRes = await issuesAPI.retrieve(issueId);
       setIssue(issueRes.data);
 
-      const commentsRes = await commentsAPI.list({ issue_id: issueId });
-      setComments(asList(commentsRes.data));
+      try {
+        const commentsRes = await commentsAPI.list({ issue_id: issueId });
+        setComments(asList(commentsRes.data));
+      } catch {
+        setComments([]);
+        setCommentsFailed(true);
+      }
     } catch (error) {
       toast.error('Failed to fetch issue');
       navigate('/dashboard');
@@ -174,7 +181,11 @@ const IssueDetailPage = () => {
 
           {/* Comments List */}
           <div className="mb-6">
-            {comments.length === 0 ? (
+            {commentsFailed ? (
+              <p role="status" className="text-gray-600 text-center py-8">
+                Could not load comments. Reload the page to try again.
+              </p>
+            ) : comments.length === 0 ? (
               <p className="text-gray-600 text-center py-8">No comments yet. Be the first to comment!</p>
             ) : (
               <ul className="list-none space-y-4">
