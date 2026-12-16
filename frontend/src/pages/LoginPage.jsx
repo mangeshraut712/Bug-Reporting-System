@@ -13,10 +13,15 @@ const LoginPage = () => {
   const { login, enterDemo } = useAuth();
   const navigate = useNavigate();
 
+  const openDashboard = () => {
+    navigate('/dashboard');
+    if (window.scrollY || window.scrollX) window.scrollTo(0, 0);
+  };
+
   const handleDemo = () => {
     enterDemo();
     toast.success('Demo workspace ready — data stays in this browser.');
-    navigate('/dashboard');
+    openDashboard();
   };
 
   const handleSubmit = async (e) => {
@@ -27,7 +32,7 @@ const LoginPage = () => {
       const success = await login(email, password);
       if (success) {
         toast.success('Login successful!');
-        navigate('/dashboard');
+        openDashboard();
       } else {
         toast.error('Invalid email or password');
       }
@@ -49,7 +54,7 @@ const LoginPage = () => {
           className="mt-5 inline-flex items-center justify-center gap-3 w-full sm:w-auto rounded-lg bg-white text-blue-900 px-5 py-3 font-semibold hover:bg-blue-50 disabled:opacity-60">
           Explore demo workspace <ArrowRight size={18} aria-hidden="true" />
         </button>
-        <a className="block min-[761px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
+        <a className="block min-[900px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
         {sample && <div className="sample-board">
           <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
             Sample issues <span className="text-xs font-medium text-slate-500">Preview</span>

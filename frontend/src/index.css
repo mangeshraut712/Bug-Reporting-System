@@ -208,7 +208,7 @@
 .sample-ticket:hover { background: #e1edff; }
 .sample-ticket:focus-visible { outline: 2px solid #174aba; outline-offset: -3px; }
 .sample-description { padding: 1rem; border-top: 1px solid #dce5f4; background: #f7f9fd; font-size: .875rem; min-height: 7.5rem; }
-@media (max-width: 760px) {
+@media (max-width: 899px) {
   .workspace-entry { grid-template-columns: minmax(0, 32rem); gap: 1rem; padding: 1rem; }
   .sample-ticket { padding: .75rem; gap: .5rem; }
   .sample-board { margin-top: 1.25rem; }
