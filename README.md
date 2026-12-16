@@ -568,125 +568,32 @@ jobs:
 
 ## Deployment
 
-### Frontend: GitHub Pages (current)
+The frontend is published on [GitHub Pages](https://mangeshraut712.github.io/Bug-Reporting-System/). The Pages workflow builds the frontend with the repository subpath. The built-in demo works without a backend.
 
-The paused Vercel site is replaced by GitHub Pages + Actions (`.github/workflows/pages.yml`).
+To use accounts and persistent project data, run the Django backend separately and configure the frontend API URL. Hosting plans and availability depend on the provider.
 
-1. Push to `main` (or run **Deploy GitHub Pages** manually).
-2. The workflow builds `frontend/` with `PUBLIC_URL=/Bug-Reporting-System/` and deploys `frontend/build`.
-3. Site URL: https://mangeshraut712.github.io/Bug-Reporting-System/
+### Backend (Local / Free Host)
 
-**Still needs a free backend:** Django + PostgreSQL (this repo’s `backend/`). GitHub Pages only serves the static React app. Until an API is deployed, login/register/issue calls will fail against a missing `REACT_APP_API_URL`.
+1. Create a `.env` file at `backend/.env` (copies values from `.env.example`) and make sure `DEBUG=False`, `SECRET_KEY`, and `ALLOWED_HOSTS` are set appropriately.
+2. Install the dependencies and run migrations:
+   ```bash
+   cd backend
+   python -m venv venv       # or use your preferred virtualenv
+   source venv/bin/activate
+   pip install -r requirements.txt
+   python manage.py migrate
+   python manage.py collectstatic --noinput
+   python manage.py createsuperuser  # optional
+   ```
+3. Start the backend locally with:
+   ```bash
+   python manage.py runserver 0.0.0.0:8000
+   ```
+4. If you move the backend to a free cloud host in the future, update `CORS_ALLOWED_ORIGINS` and `ALLOWED_HOSTS` in `.env` before deploying.
 
-### Step-by-Step Deployment Guide
+Configure CORS for the actual frontend origin. The repository no longer includes an automatic Render deployment.
 
-#### Phase 1: Backend Deployment (Heroku)
-##### Step 1: Create Heroku Account & Install CLI
-1. Go to [https://www.heroku.com](https://www.heroku.com)
-2. Sign up/Login with GitHub account
-3. Install Heroku CLI: `brew install heroku` (macOS) or download from [heroku.com/cli](https://devcenter.heroku.com/articles/heroku-cli)
-4. Login: `heroku login`
-
-##### Step 2: Create Heroku App
-```bash
-# Create app
-heroku create bug-reporting-backend
-
-# Add PostgreSQL database
-heroku addons:create heroku-postgresql:hobby-dev
-
-# Set environment variables
-heroku config:set DEBUG=False
-heroku config:set SECRET_KEY=$(python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')
-heroku config:set CORS_ALLOWED_ORIGINS=https://bug-reporting-system.vercel.app
-```
-
-##### Step 3: Deploy Backend
-```bash
-# Add Heroku remote
-heroku git:remote -a bug-reporting-backend
-
-# Deploy
-git push heroku main
-
-# Run migrations
-heroku run python manage.py migrate
-
-# Create superuser (optional)
-heroku run python manage.py createsuperuser
-```
-
-##### Step 4: Verify Deployment
-```bash
-# Check logs
-heroku logs --tail
-
-# Test API
-curl https://bug-reporting-backend.herokuapp.com/api/projects/
-```
-
-#### Phase 2: Frontend Deployment (Vercel)
-##### Step 1: Create Vercel Account & Connect Repository
-1. Go to [https://vercel.com](https://vercel.com)
-2. Sign up/Login with GitHub account
-3. Click **"Add New Project"**
-4. Import your GitHub repository: `mangeshraut712/Bug-Reporting-System`
-
-##### Step 2: Configure Build Settings
-1. **Framework Preset**: React (auto-detected)
-2. **Build Command**: `npm run build` (auto-detected from vercel.json)
-3. **Output Directory**: `build` (auto-detected)
-4. **Root Directory**: `./` (default)
-
-##### Step 3: Set Environment Variables
-1. Go to **Settings** → **Environment Variables**
-2. Add variable:
-   - **Name**: `REACT_APP_API_URL`
-   - **Value**: `https://bug-reporting-backend.herokuapp.com/api`
-   - **Environments**: Production, Preview, Development
-
-##### Step 4: Deploy Frontend
-1. Click **"Deploy"**
-2. Wait for build completion (2-3 minutes)
-3. Note the frontend URL: `https://bug-reporting-system.vercel.app`
-
-#### Phase 3: Post-Deployment Configuration
-##### Step 1: Update Backend CORS Settings
-```bash
-# Update CORS to allow Vercel frontend
-heroku config:set CORS_ALLOWED_ORIGINS=https://bug-reporting-system.vercel.app
-```
-
-##### Step 2: Test API Connectivity
-1. Visit your Vercel frontend URL
-2. Try to register a new user
-3. Check browser developer tools for any CORS errors
-4. Verify API calls are working
-
-##### Step 3: Verify Production Setup
-- ✅ Frontend loads without errors
-- ✅ User registration works
-- ✅ API endpoints respond correctly
-- ✅ No CORS errors in browser console
-- ✅ SSL certificates active (automatic on both platforms)
-
-#### Phase 4: Domain Configuration (Optional)
-##### Custom Domain on Vercel
-1. Go to **Settings** → **Domains**
-2. Add custom domain
-3. Configure DNS records as instructed
-4. Update Heroku CORS settings with new domain
-
-##### Custom Domain on Heroku
-```bash
-# Add custom domain
-heroku domains:add www.yourdomain.com
-
-# Configure DNS records as instructed
-# Update Vercel environment variables with new backend URL
-```
-
-### Troubleshooting Deployment Issues
+## Troubleshooting Deployment Issues
 
 #### Backend (Heroku) Issues
 ```bash
