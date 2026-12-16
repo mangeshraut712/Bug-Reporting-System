@@ -50,14 +50,14 @@ const LoginPage = () => {
           Explore demo workspace <ArrowRight size={18} aria-hidden="true" />
         </button>
         <a className="block min-[761px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
-        <div className="sample-board">
+        {sample && <div className="sample-board">
           <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
-            {sample.project_name} <span className="text-xs font-medium text-slate-500">Preview</span>
+            Sample issues <span className="text-xs font-medium text-slate-500">Preview</span>
           </p>
           {SAMPLE_ISSUES.map(issue => {
             const Icon = issue.status === 'closed' ? CheckCircle : issue.status === 'open' ? Circle : CircleDot;
             return (
-              <button key={issue.id} type="button" aria-pressed={sample.id === issue.id}
+              <button key={issue.id} type="button" aria-current={sample.id === issue.id ? 'true' : undefined}
                 className="sample-ticket" onClick={() => setSample(issue)}>
                 <Icon size={16} aria-hidden="true" className={issue.status === 'closed' ? 'text-emerald-700' : 'text-blue-700'} />
                 <span>{issue.title}</span>
@@ -66,10 +66,10 @@ const LoginPage = () => {
             );
           })}
           <div aria-live="polite" aria-atomic="true" className="sample-description">
-            <p className="mb-1 font-semibold capitalize">#{sample.id} · {sample.priority} priority</p>
+            <p className="mb-1 font-semibold capitalize">{sample.project_name} #{sample.id} · {sample.priority} priority</p>
             <p>{sample.description}</p>
           </div>
-        </div>
+        </div>}
       </section>
       <section aria-labelledby="account-title" className="workspace-signin">
         <h2 id="account-title" className="text-2xl font-semibold tracking-tight text-slate-900">Team sign-in</h2>

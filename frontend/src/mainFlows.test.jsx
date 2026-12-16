@@ -243,6 +243,10 @@ describe('main flows', () => {
     await user.click(await screen.findByRole('button', { name: /Apple Pay sheet/ }));
     expect(screen.getByText(/After a declined card/)).toBeInTheDocument();
     expect(localStorage.getItem('demo_mode')).toBeNull();
+    const mobileIssue = screen.getByRole('button', { name: /Crash on cold start/ });
+    await user.click(mobileIssue);
+    expect(mobileIssue).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText(/Android 14 devices/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /explore demo workspace/i }));
     const search = await screen.findByRole('searchbox', { name: 'Find a project' });
     await user.type(search, ' android ');

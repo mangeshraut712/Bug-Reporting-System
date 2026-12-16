@@ -120,7 +120,7 @@ const DashboardPage = () => {
               {query && <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }}
                 className="p-2 text-blue-700 font-medium">Clear search</button>}
             </div>
-            <p role="status" className="mt-3 text-sm text-gray-600">
+            <p className="mt-3 text-sm text-gray-600">
               {matches.length ? `${matches.length} of ${projects.length} projects` : 'No matching projects. Try a different name or description.'}
             </p>
           </div>

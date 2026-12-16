@@ -128,7 +128,7 @@ const withIssueCounts = (store) =>
   }));
 
 // Always show the built-in examples here, never a returning visitor's saved issues.
-export const SAMPLE_ISSUES = seedStore().issues.slice(0, 3);
+export const SAMPLE_ISSUES = seedStore().issues.filter(issue => issue.status !== 'closed');
 
 export const isDemoMode = () =>
   typeof window !== 'undefined' && localStorage.getItem(DEMO_MODE_KEY) === 'true';
