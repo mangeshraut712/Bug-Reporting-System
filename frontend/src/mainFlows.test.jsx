@@ -237,6 +237,32 @@ describe('main flows', () => {
     expect(screen.getByRole('button', { name: /create account/i })).toBeInTheDocument();
   });
 
+  test('previews a sample issue without signing in and refines the project list', async () => {
+    const user = userEvent.setup();
+    renderAt('/login');
+    await user.click(await screen.findByRole('button', { name: /Apple Pay sheet/ }));
+    expect(screen.getByText(/After a declined card/)).toBeInTheDocument();
+    expect(localStorage.getItem('demo_mode')).toBeNull();
+    const mobileIssue = screen.getByRole('button', { name: /Crash on cold start/ });
+    await user.click(mobileIssue);
+    expect(mobileIssue).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByText(/Android 14 devices/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /explore demo workspace/i }));
+    const search = await screen.findByRole('searchbox', { name: 'Find a project' });
+    await user.type(search, ' android ');
+    expect(screen.queryByText('Checkout Service')).toBeNull();
+    expect(screen.getByText('Mobile App')).toBeInTheDocument();
+    await user.type(search, 'missing');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No matching projects'));
+    await user.click(screen.getByRole('button', { name: 'Clear search' }));
+    expect(search).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2 of 2 projects'));
+    expect(screen.getByText('Checkout Service')).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sort projects' }), 'recent');
+    const links = screen.getAllByRole('link').filter(link => link.pathname.includes('/projects/'));
+    expect(links[0]).toHaveTextContent('Mobile App');
+  });
+
   test('walks the demo workspace from projects through a comment', async () => {
     const user = userEvent.setup();
     renderAt('/login');

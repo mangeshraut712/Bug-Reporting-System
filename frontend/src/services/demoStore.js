@@ -127,6 +127,9 @@ const withIssueCounts = (store) =>
     issue_count: store.issues.filter((issue) => issue.project === project.id).length,
   }));
 
+// Always show the built-in examples here, never a returning visitor's saved issues.
+export const SAMPLE_ISSUES = seedStore().issues.filter(issue => issue.status !== 'closed');
+
 export const isDemoMode = () =>
   typeof window !== 'undefined' && localStorage.getItem(DEMO_MODE_KEY) === 'true';
 
