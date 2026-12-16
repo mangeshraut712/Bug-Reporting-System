@@ -190,8 +190,9 @@ function filterIssues(issues, { status, priority, search }) {
   return issues.filter((issue) => {
     if (status && issue.status !== status) return false;
     if (priority && issue.priority !== priority) return false;
-    return !term || issue.title.toLowerCase().includes(term) ||
-      (issue.description || '').toLowerCase().includes(term);
+    return !term || [issue.title, issue.description].some(
+      (field) => typeof field === 'string' && field.toLowerCase().includes(term)
+    );
   });
 }
 
