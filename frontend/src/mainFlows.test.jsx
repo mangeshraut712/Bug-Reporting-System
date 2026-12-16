@@ -253,8 +253,10 @@ describe('main flows', () => {
     expect(screen.queryByText('Checkout Service')).toBeNull();
     expect(screen.getByText('Mobile App')).toBeInTheDocument();
     await user.type(search, 'missing');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('No matching projects'));
     await user.click(screen.getByRole('button', { name: 'Clear search' }));
     expect(search).toHaveFocus();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('2 of 2 projects'));
     expect(screen.getByText('Checkout Service')).toBeInTheDocument();
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort projects' }), 'recent');
     const links = screen.getAllByRole('link').filter(link => link.pathname.includes('/projects/'));

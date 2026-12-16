@@ -7,6 +7,21 @@ import { Plus, Folder } from 'lucide-react';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 
+function ProjectCount({ count, total }) {
+  const summary = count ? `${count} of ${total} projects` : 'No matching projects. Try a different name or description.';
+  const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setAnnouncement(summary), 350);
+    return () => clearTimeout(timer);
+  }, [summary]);
+  return (
+    <p className="mt-3 text-sm text-gray-600">
+      <span aria-hidden="true">{summary}</span>
+      <span className="sr-only" role="status">{announcement}</span>
+    </p>
+  );
+}
+
 const DashboardPage = () => {
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('default');
@@ -120,9 +135,7 @@ const DashboardPage = () => {
               {query && <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }}
                 className="p-2 text-blue-700 font-medium">Clear search</button>}
             </div>
-            <p className="mt-3 text-sm text-gray-600">
-              {matches.length ? `${matches.length} of ${projects.length} projects` : 'No matching projects. Try a different name or description.'}
-            </p>
+            <ProjectCount count={matches.length} total={projects.length} />
           </div>
         )}
 
