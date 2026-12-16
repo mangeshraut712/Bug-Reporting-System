@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { toast } from 'react-toastify';
-import { Mail, Lock } from 'lucide-react';
+import { SAMPLE_ISSUES } from '../services/demoStore';
+import { Mail, Lock, ArrowRight, Circle, CheckCircle, CircleDot } from 'lucide-react';
 
 const LoginPage = () => {
+  const [sample, setSample] = useState(SAMPLE_ISSUES[0]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -37,16 +39,41 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center px-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
-        <div className="text-center mb-8">
-          <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center mx-auto mb-4">
-            <span className="text-white font-bold text-xl">B</span>
+    <div className="workspace-entry">
+      <section aria-label="Sample project" className="workspace-preview">
+        <h1 className="sr-only">Bug Tracker</h1>
+        <p className="text-xs font-semibold tracking-widest text-blue-200 uppercase">Demo workspace</p>
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">Try the issue tracker</h2>
+        <p className="mt-3 text-blue-100">Open a sample project, change a status or leave a comment. Your demo changes stay in this browser.</p>
+        <button type="button" onClick={handleDemo} disabled={loading}
+          className="mt-5 inline-flex items-center justify-center gap-3 w-full sm:w-auto rounded-lg bg-white text-blue-900 px-5 py-3 font-semibold hover:bg-blue-50 disabled:opacity-60">
+          Explore demo workspace <ArrowRight size={18} aria-hidden="true" />
+        </button>
+        <a className="block min-[761px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
+        <div className="sample-board">
+          <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
+            {sample.project_name} <span className="text-xs font-medium text-slate-500">Preview</span>
+          </p>
+          {SAMPLE_ISSUES.map(issue => {
+            const Icon = issue.status === 'closed' ? CheckCircle : issue.status === 'open' ? Circle : CircleDot;
+            return (
+              <button key={issue.id} type="button" aria-pressed={sample.id === issue.id}
+                className="sample-ticket" onClick={() => setSample(issue)}>
+                <Icon size={16} aria-hidden="true" className={issue.status === 'closed' ? 'text-emerald-700' : 'text-blue-700'} />
+                <span>{issue.title}</span>
+                <span className="text-xs text-slate-600 capitalize">{issue.status.replace('_', ' ')}</span>
+              </button>
+            );
+          })}
+          <div aria-live="polite" aria-atomic="true" className="sample-description">
+            <p className="mb-1 font-semibold capitalize">#{sample.id} · {sample.priority} priority</p>
+            <p>{sample.description}</p>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">Bug Tracker</h1>
-          <p className="text-gray-600 mt-2">Track issues, assign owners, and ship fixes</p>
         </div>
-
+      </section>
+      <section aria-labelledby="account-title" className="workspace-signin">
+        <h2 id="account-title" className="text-2xl font-semibold tracking-tight text-slate-900">Team sign-in</h2>
+        <p className="text-sm text-slate-600 mt-2 mb-6">Use your account to access your team’s projects.</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="login-email" className="block text-sm font-medium text-gray-700 mb-1">
@@ -95,33 +122,13 @@ const LoginPage = () => {
           </button>
         </form>
 
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-gray-200" />
-          </div>
-          <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-3 text-gray-500">or</span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleDemo}
-          className="w-full border border-blue-200 bg-blue-50 text-blue-800 py-2 rounded-lg font-medium hover:bg-blue-100 transition"
-        >
-          Explore demo workspace
-        </button>
-        <p className="text-center text-xs text-gray-500 mt-2">
-          No backend required — sample projects and issues load in the browser.
-        </p>
-
         <p className="text-center text-gray-600 mt-6">
           Don't have an account?{' '}
           <Link to="/register" className="text-blue-600 hover:text-blue-700 font-medium">
             Register here
           </Link>
         </p>
-      </div>
+      </section>
     </div>
   );
 };

@@ -8,6 +8,9 @@ import LoadingSpinner from '../components/LoadingSpinner';
 import Modal from '../components/Modal';
 
 const DashboardPage = () => {
+  const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('default');
+  const searchRef = useRef(null);
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -49,6 +52,7 @@ const DashboardPage = () => {
       await projectsAPI.create(formData);
       toast.success('Project created successfully!');
       setFormData({ name: '', description: '' });
+      setQuery('');
       setShowModal(false);
       fetchProjects();
     } catch (error) {
@@ -60,12 +64,20 @@ const DashboardPage = () => {
 
   if (loading) return <LoadingSpinner />;
 
+  const term = query.trim().toLowerCase();
+  const matches = projects.filter(project =>
+    [project.name, project.description].some(field => String(field ?? '').toLowerCase().includes(term))
+  );
+  if (order === 'recent') matches.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
+  if (order === 'issues') matches.sort((a, b) => (b.issue_count || 0) - (a.issue_count || 0));
+  if (order === 'name') matches.sort((a, b) => a.name.localeCompare(b.name));
+
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex justify-between items-center mb-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-12">
+        <div className="flex flex-wrap justify-between gap-4 items-center mb-6">
           <div>
-            <h1 className="text-4xl font-bold text-gray-900">Projects</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Projects</h1>
             <p className="text-gray-600 mt-2">Open a project to filter, create, and track issues</p>
           </div>
           <button
@@ -91,6 +103,29 @@ const DashboardPage = () => {
           </div>
         )}
 
+        {projects.length > 0 && (
+          <div className="mb-6">
+            <div className="flex flex-wrap gap-3">
+              <input type="search" ref={searchRef} value={query}
+                onChange={event => setQuery(event.target.value)} aria-label="Find a project"
+                placeholder="Find a project by name or description"
+                className="w-full min-w-0 grow sm:w-auto px-4 py-3 border border-gray-300 rounded-lg bg-white" />
+              <select value={order} aria-label="Sort projects" onChange={event => setOrder(event.target.value)}
+                className="grow sm:grow-0 border border-gray-300 rounded-lg bg-white px-3 py-3">
+                <option value="default">Default order</option>
+                <option value="recent">Newest first</option>
+                <option value="issues">Most issues</option>
+                <option value="name">Name A–Z</option>
+              </select>
+              {query && <button type="button" onClick={() => { setQuery(''); searchRef.current?.focus(); }}
+                className="p-2 text-blue-700 font-medium">Clear search</button>}
+            </div>
+            <p role="status" className="mt-3 text-sm text-gray-600">
+              {matches.length ? `${matches.length} of ${projects.length} projects` : 'No matching projects. Try a different name or description.'}
+            </p>
+          </div>
+        )}
+
         {projects.length === 0 ? (!loadFailed && (
           <div className="text-center py-12">
             <Folder className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -106,11 +141,11 @@ const DashboardPage = () => {
           </div>
         )) : (
           <ul className="grid list-none grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {projects.map((project) => (
+            {matches.map((project) => (
               <li key={project.id}>
                 <Link
                   to={`/projects/${project.id}/issues`}
-                  className="block bg-white rounded-lg shadow hover:shadow-lg transition p-6 cursor-pointer border border-gray-100"
+                  className="block h-full bg-white rounded-xl shadow-sm hover:shadow-md hover:border-blue-400 transition p-6 cursor-pointer border border-gray-200"
                 >
                 <div className="flex items-start justify-between mb-4">
                   <Folder className="text-blue-600" size={32} />
