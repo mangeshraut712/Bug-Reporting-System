@@ -185,6 +185,17 @@ export const demoAuthAPI = {
   getCurrentUser: () => wrap(DEMO_USER),
 };
 
+function filterIssues(issues, { status, priority, search }) {
+  const term = (search || '').trim().toLowerCase();
+  return issues.filter((issue) => {
+    if (status && issue.status !== status) return false;
+    if (priority && issue.priority !== priority) return false;
+    return !term || [issue.title, issue.description].some(
+      (field) => typeof field === 'string' && field.toLowerCase().includes(term)
+    );
+  });
+}
+
 export const demoProjectsAPI = {
   list: () => wrap(withIssueCounts(readStore())),
   create: (data) => {
@@ -227,35 +238,13 @@ export const demoProjectsAPI = {
   },
   getIssues: (id, params = {}) => {
     const store = readStore();
-    let issues = store.issues.filter((issue) => String(issue.project) === String(id));
-    if (params.status) {
-      issues = issues.filter((issue) => issue.status === params.status);
-    }
-    if (params.priority) {
-      issues = issues.filter((issue) => issue.priority === params.priority);
-    }
-    if (params.search) {
-      const query = params.search.toLowerCase();
-      issues = issues.filter(
-        (issue) =>
-          issue.title.toLowerCase().includes(query) ||
-          issue.description.toLowerCase().includes(query)
-      );
-    }
-    return wrap(issues);
+    const issues = store.issues.filter((issue) => String(issue.project) === String(id));
+    return wrap(filterIssues(issues, params));
   },
 };
 
 export const demoIssuesAPI = {
-  list: (params = {}) => {
-    const store = readStore();
-    let issues = store.issues;
-    if (params.search) {
-      const query = params.search.toLowerCase();
-      issues = issues.filter((issue) => issue.title.toLowerCase().includes(query));
-    }
-    return wrap(issues);
-  },
+  list: (params = {}) => wrap(filterIssues(readStore().issues, params)),
   create: (data) => demoIssuesAPI.createForProject(data.project, data),
   retrieve: (id) => {
     const store = readStore();

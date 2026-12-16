@@ -34,6 +34,29 @@ describe('demo store', () => {
     expect(search.data[0].status).toBe('closed');
   });
 
+  test('finds descriptions even when a saved issue has no title', async () => {
+    enableDemoMode();
+    const { data } = await demoIssuesAPI.createForProject(1, { title: 'Draft' });
+    await demoIssuesAPI.update(data.id, { title: null, description: 'Recovered note' });
+    for (const list of [demoIssuesAPI.list, (params) => demoProjectsAPI.getIssues(1, params)]) {
+      const matches = await list({ search: 'recovered' });
+      expect(matches.data.map((issue) => issue.id)).toEqual([data.id]);
+    }
+  });
+
+  test('applies the same combined filters across global and project issue lists', async () => {
+    enableDemoMode();
+    for (const list of [demoIssuesAPI.list, (params) => demoProjectsAPI.getIssues(1, params)]) {
+      const params = { status: 'closed', priority: 'medium', search: '  TAX row  ' };
+      expect((await list(params)).data.map((issue) => issue.title))
+        .toEqual(['Receipt email missing tax line']);
+      expect((await list({ ...params, status: 'open' })).data).toEqual([]);
+      expect((await list({ ...params, priority: 'critical' })).data).toEqual([]);
+      expect((await list({ search: '   ' })).data).toEqual((await list({})).data);
+      expect((await list({ status: 'closed' })).data.every((row) => row.status === 'closed')).toBe(true);
+    }
+  });
+
   test('creates a project, an issue, and a comment in the browser', async () => {
     enableDemoMode();
 
