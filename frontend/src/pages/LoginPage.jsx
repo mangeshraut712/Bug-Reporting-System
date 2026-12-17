@@ -47,8 +47,8 @@ const LoginPage = () => {
     <div className="workspace-entry">
       <section aria-label="Sample project" className="workspace-preview">
         <h1 className="sr-only">Bug Tracker</h1>
-        <p className="text-xs font-semibold tracking-widest text-blue-200 uppercase">Demo workspace</p>
-        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">Try the issue tracker</h2>
+        <p className="text-xs font-semibold tracking-widest text-blue-200 uppercase">Bug Tracker / Demo workspace</p>
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">From report to resolution.</h2>
         <p className="mt-3 text-blue-100">Open a sample project, change a status or leave a comment. Your demo changes stay in this browser.</p>
         <button type="button" onClick={handleDemo} disabled={loading}
           className="mt-5 inline-flex items-center justify-center gap-3 w-full sm:w-auto rounded-lg bg-white text-blue-900 px-5 py-3 font-semibold hover:bg-blue-50 disabled:opacity-60">
@@ -57,7 +57,7 @@ const LoginPage = () => {
         <a className="block min-[900px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
         {sample && <div className="sample-board">
           <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
-            Sample issues <span className="text-xs font-medium text-slate-500">Preview</span>
+            Sample issues <span className="text-xs font-medium text-slate-500">{SAMPLE_ISSUES.length} tickets</span>
           </p>
           {SAMPLE_ISSUES.map(issue => {
             const Icon = issue.status === 'closed' ? CheckCircle : issue.status === 'open' ? Circle : CircleDot;
