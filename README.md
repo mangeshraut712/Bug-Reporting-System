@@ -1,4 +1,4 @@
-# Bug Reporting System
+# Bug Tracker
 
 [![Django](https://img.shields.io/badge/Django-5.2-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
 [![React](https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react)](https://reactjs.org/)
@@ -9,6 +9,10 @@
 A bug tracker with a Django REST Framework API and a React frontend: sign in, create projects, file issues, and discuss them in comment threads.
 
 **Live frontend (GitHub Pages):** https://mangeshraut712.github.io/Bug-Reporting-System/
+
+Open the demo workspace to explore a project and inspect an issue. Demo changes stay in the browser. Team accounts need the Django service.
+
+[React client](frontend) · [Django service](backend) · [Local stack](docker-compose.yml)
 
 ## Screenshots
 
@@ -913,10 +917,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 <div align="center">
   <p>Built with ❤️ using modern web technologies</p>
   <p>
-    <a href="#-key-features">Features</a> •
-    <a href="#-quick-start">Quick Start</a> •
-    <a href="#-api-endpoints">API</a> •
-    <a href="#-contributing-guidelines">Contributing</a> •
-    <a href="#-license">License</a>
+    <a href="#key-features">Features</a> •
+    <a href="#quick-start">Quick Start</a> •
+    <a href="#api-endpoints">API</a> •
+    <a href="#contributing-guidelines">Contributing</a> •
+    <a href="#license">License</a>
   </p>
 </div>
