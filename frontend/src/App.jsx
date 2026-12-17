@@ -1,3 +1,4 @@
+import { demoOnly } from './services/hosting';
 import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
@@ -30,7 +31,7 @@ function App() {
           <main id="main">
             <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/register" element={demoOnly ? <Navigate replace to="/login" /> : <RegisterPage />} />
             <Route
               path="/dashboard"
               element={

@@ -1,3 +1,4 @@
+import { demoOnly } from '../services/hosting';
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -51,6 +52,10 @@ const Navbar = () => {
                   <span>Logout</span>
                 </button>
               </>
+            ) : demoOnly ? (
+              <a href="https://github.com/mangeshraut712/Bug-Reporting-System" className="text-sm font-medium text-blue-700">
+                Project source ↗
+              </a>
             ) : (
               <>
                 <Link
@@ -102,6 +107,10 @@ const Navbar = () => {
                   Logout
                 </button>
               </>
+            ) : demoOnly ? (
+              <a href="https://github.com/mangeshraut712/Bug-Reporting-System" className="text-sm font-medium text-blue-700">
+                Project source ↗
+              </a>
             ) : (
               <>
                 <Link

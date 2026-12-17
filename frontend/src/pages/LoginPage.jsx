@@ -1,3 +1,4 @@
+import { demoOnly } from '../services/hosting';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -43,39 +44,50 @@ const LoginPage = () => {
     }
   };
 
+  const sampleBoard = (
+    sample && <div className="sample-board">
+      <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
+        Sample issues <span className="text-xs font-medium text-slate-500">{SAMPLE_ISSUES.length} tickets</span>
+      </p>
+      {SAMPLE_ISSUES.map(issue => {
+        const Icon = issue.status === 'closed' ? CheckCircle : issue.status === 'open' ? Circle : CircleDot;
+        return (
+          <button key={issue.id} type="button" aria-current={sample.id === issue.id ? 'true' : undefined}
+            className="sample-ticket" onClick={() => setSample(issue)}>
+            <Icon size={16} aria-hidden="true" className={issue.status === 'closed' ? 'text-emerald-700' : 'text-blue-700'} />
+            <span>{issue.title}</span>
+            <span className="text-xs text-slate-600 capitalize">{issue.status.replace('_', ' ')}</span>
+          </button>
+        );
+      })}
+      <div aria-live="polite" aria-atomic="true" className="sample-description">
+        <p className="mb-1 font-semibold capitalize">{sample.project_name} #{sample.id} · {sample.priority} priority</p>
+        <p>{sample.description}</p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="workspace-entry">
       <section aria-label="Sample project" className="workspace-preview">
         <h1 className="sr-only">Bug Tracker</h1>
         <p className="text-xs font-semibold tracking-widest text-blue-200 uppercase">Bug Tracker / Demo workspace</p>
-        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">From report to resolution.</h2>
-        <p className="mt-3 text-blue-100">Open a sample project, change a status or leave a comment. Your demo changes stay in this browser.</p>
+        <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight mt-2">Triage the checkout backlog.</h2>
+        <p className="mt-3 text-blue-100">Assign a payment bug, change its status or leave a comment. Your changes stay in this browser.</p>
         <button type="button" onClick={handleDemo} disabled={loading}
           className="mt-5 inline-flex items-center justify-center gap-3 w-full sm:w-auto rounded-lg bg-white text-blue-900 px-5 py-3 font-semibold hover:bg-blue-50 disabled:opacity-60">
           Explore demo workspace <ArrowRight size={18} aria-hidden="true" />
         </button>
-        <a className="block min-[900px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>
-        {sample && <div className="sample-board">
-          <p className="flex justify-between items-center px-4 py-3 text-sm font-semibold">
-            Sample issues <span className="text-xs font-medium text-slate-500">{SAMPLE_ISSUES.length} tickets</span>
-          </p>
-          {SAMPLE_ISSUES.map(issue => {
-            const Icon = issue.status === 'closed' ? CheckCircle : issue.status === 'open' ? Circle : CircleDot;
-            return (
-              <button key={issue.id} type="button" aria-current={sample.id === issue.id ? 'true' : undefined}
-                className="sample-ticket" onClick={() => setSample(issue)}>
-                <Icon size={16} aria-hidden="true" className={issue.status === 'closed' ? 'text-emerald-700' : 'text-blue-700'} />
-                <span>{issue.title}</span>
-                <span className="text-xs text-slate-600 capitalize">{issue.status.replace('_', ' ')}</span>
-              </button>
-            );
-          })}
-          <div aria-live="polite" aria-atomic="true" className="sample-description">
-            <p className="mb-1 font-semibold capitalize">{sample.project_name} #{sample.id} · {sample.priority} priority</p>
-            <p>{sample.description}</p>
-          </div>
-        </div>}
+        {!demoOnly && <a className="block min-[900px]:hidden text-center py-3 underline underline-offset-4" href="#login-email">Sign in with an account</a>}
+        {!demoOnly && sampleBoard}
       </section>
+      {demoOnly ? (
+        <section aria-labelledby="queue-title" className="min-w-0">
+          <h2 id="queue-title" className="text-2xl font-semibold tracking-tight">Explore the queue</h2>
+          <p className="mt-2 text-slate-600">Select a ticket to read the report. Open the workspace to try triage without an account.</p>
+          {sampleBoard}
+        </section>
+      ) : (
       <section aria-labelledby="account-title" className="workspace-signin">
         <h2 id="account-title" className="text-2xl font-semibold tracking-tight text-slate-900">Team sign-in</h2>
         <p className="text-sm text-slate-600 mt-2 mb-6">Use your account to access your team’s projects.</p>
@@ -134,6 +146,7 @@ const LoginPage = () => {
           </Link>
         </p>
       </section>
+      )}
     </div>
   );
 };

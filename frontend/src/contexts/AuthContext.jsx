@@ -1,3 +1,4 @@
+import { demoOnly } from '../services/hosting';
 import React, { createContext, useState, useEffect, useCallback } from 'react';
 import { authAPI } from '../services/api';
 import { DEMO_USER, disableDemoMode, enableDemoMode, isDemoMode } from '../services/demoStore';
@@ -33,7 +34,7 @@ export const AuthProvider = ({ children }) => {
       return;
     }
     const token = localStorage.getItem('access_token');
-    if (token) {
+    if (!demoOnly && token) {
       fetchCurrentUser();
     } else {
       setLoading(false);
