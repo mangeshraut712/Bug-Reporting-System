@@ -923,3 +923,5 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
     <a href="#license">License</a>
   </p>
 </div>
+
+[Repository guide](REPOSITORY_GUIDE.md) · [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md)
