@@ -909,7 +909,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Support & Community
 
 - **Issues**: [GitHub Issues](https://github.com/mangeshraut712/Bug-Reporting-System/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/mangeshraut712/Bug-Reporting-System/discussions)
 - **Documentation**: [API Docs](http://localhost:8000/api/docs/) (when running locally)
 
 ---
