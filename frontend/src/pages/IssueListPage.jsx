@@ -12,6 +12,8 @@ const IssueListPage = () => {
   const [project, setProject] = useState(null);
   const [issues, setIssues] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [issuesLoading, setIssuesLoading] = useState(true);
+  const [issuesError, setIssuesError] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [status, setStatus] = useState('');
   const [priority, setPriority] = useState('');
@@ -58,6 +60,8 @@ const IssueListPage = () => {
   const loadIssues = useCallback(async () => {
     const current = requestId.current + 1;
     requestId.current = current;
+    setIssuesLoading(true);
+    setIssuesError(false);
     try {
       const issuesRes = await projectsAPI.getIssues(projectId, { status, priority, search });
       if (current === requestId.current) {
@@ -65,7 +69,11 @@ const IssueListPage = () => {
       }
     } catch (error) {
       if (current === requestId.current) {
-        toast.error('Failed to fetch data');
+        setIssuesError(true);
+      }
+    } finally {
+      if (current === requestId.current) {
+        setIssuesLoading(false);
       }
     }
   }, [projectId, status, priority, search]);
@@ -189,7 +197,14 @@ const IssueListPage = () => {
         </div>
 
         {/* Issues List */}
-        {issues.length === 0 ? (
+        {issuesLoading ? (
+          <div role="status" className="text-center py-12 bg-white rounded-lg shadow">Loading issues…</div>
+        ) : issuesError ? (
+          <div className="text-center py-12 bg-white rounded-lg shadow">
+            <p role="alert" className="text-gray-900">Could not load issues.</p>
+            <button type="button" onClick={loadIssues} className="mt-4 text-blue-600 hover:text-blue-700">Try again</button>
+          </div>
+        ) : issues.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-lg shadow">
             <AlertCircle className="mx-auto h-12 w-12 text-gray-400 mb-4" />
             <h3 className="text-lg font-medium text-gray-900 mb-2">No issues found</h3>
